@@ -1,3 +1,4 @@
+
 ---
 import { Tabs, TabItem } from "@astrojs/starlight/components";
 import { data } from "src/javascript/downloadsData";
@@ -15,10 +16,11 @@ import { data } from "src/javascript/downloadsData";
                 alt={platform.title}
                 class="h-10 w-10"
               />
-
               <span set:html={platform.title} />
             </p>
+
             <div class="body">{platform.description}</div>
+
             {platform.hashes ? (
               <Tabs>
                 {Object.keys(platform.hashes).map((hashType) => (
@@ -32,11 +34,10 @@ import { data } from "src/javascript/downloadsData";
                             id="code-block"
                             style="background: transparent; padding: 0;"
                           >
-                            {/*  @ts-expect-error */}
                             {platform.hashes[hashType]}
                           </code>
                         </p>
-                        {/*  @ts-expect-error */}
+
                         <button
                           onclick={`copyToClipboard(event, '${platform.hashes[hashType]}')`}
                           class="copy-btn absolute bottom-2 right-1/2 translate-x-1/2 text-xs px-3 py-1.5 rounded cursor-pointer"
@@ -56,6 +57,7 @@ import { data } from "src/javascript/downloadsData";
               id={`download-${platform.id}`}
             >
               {platform.buttonLabel}
+
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
@@ -69,6 +71,7 @@ import { data } from "src/javascript/downloadsData";
                 />
               </svg>
             </a>
+
             {platform.enableDownloadCounter && (
               <p class="text-xs italic" id={`count-${platform.id}`} />
             )}
@@ -79,10 +82,48 @@ import { data } from "src/javascript/downloadsData";
   </Tabs>
 </div>
 
+<!-- TEAM ALONE PRANK OVERLAY -->
+
+<div
+  id="team-alone-overlay"
+  class="team-alone-overlay"
+  aria-hidden="true"
+>
+  <div class="team-alone-content">
+    <div class="team-alone-label">TEAM ALONE PRESENTS</div>
+
+    <div class="team-alone-icon">!</div>
+
+    <h1>WEBSITE SEIZED</h1>
+
+    <h2>
+      THIS WEBSITE HAS BEEN SEIZED BY TEAM ALONE
+    </h2>
+
+    <p class="team-alone-prank">
+      JUST A PRANK 😂
+    </p>
+
+    <p class="team-alone-description">
+      This is a fictional prank message.
+      Your website is safe.
+    </p>
+
+    <button id="team-alone-close" type="button">
+      RETURN TO WEBSITE
+    </button>
+
+    <p class="team-alone-footer">
+      TEAM ALONE // END OF TRANSMISSION
+    </p>
+  </div>
+</div>
+
 <script is:inline>
   function copyToClipboard(event, text) {
     navigator.clipboard.writeText(text);
     event.target.innerText = "Copied!";
+
     setTimeout(() => {
       event.target.innerText = "Copy";
     }, 2000);
@@ -92,56 +133,72 @@ import { data } from "src/javascript/downloadsData";
 <script>
   import { actions } from "astro:actions";
 
-  async function increaseCount(id: string) {
-    await actions.increaseCount({ id });
+  function initializeTeamAlone() {
+    const overlay = document.getElementById("team-alone-overlay");
+    const closeButton = document.getElementById("team-alone-close");
+
+    if (!overlay || !closeButton) return;
+
+    // Intercept actual download buttons.
+    // Capture phase prevents other click handlers from starting downloads.
+    document.addEventListener(
+      "click",
+      (event) => {
+        const target = event.target;
+
+        if (!(target instanceof Element)) return;
+
+        const downloadButton = target.closest(".download-btn");
+
+        if (!downloadButton) return;
+
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+
+        overlay.classList.add("active");
+        overlay.setAttribute("aria-hidden", "false");
+      },
+      true
+    );
+
+    // Close the overlay.
+    closeButton.addEventListener("click", () => {
+      overlay.classList.remove("active");
+      overlay.setAttribute("aria-hidden", "true");
+    });
+
+    // Escape key also closes it.
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && overlay.classList.contains("active")) {
+        overlay.classList.remove("active");
+        overlay.setAttribute("aria-hidden", "true");
+      }
+    });
+
+    // Download counter display only.
+    // No ISO download is initiated and no counter is incremented.
+    actions.getDownloadCount().then(({ data, error }) => {
+      if (error || !data) return;
+
+      data.forEach((element) => {
+        const countElement = document.getElementById(
+          "count-" + element.download_type
+        );
+
+        if (countElement) {
+          countElement.textContent =
+            `Downloaded ${element.download_count} times`;
+        }
+      });
+    });
   }
 
-  document.addEventListener("DOMContentLoaded", async () => {
-    const { data, error } = await actions.getDownloadCount();
-
-    if (!error) {
-      data.forEach(
-        (element: { download_type: string; download_count: string }) => {
-          let countElement = document.getElementById(
-            "count-" + element.download_type,
-          );
-          if (countElement)
-            countElement.innerHTML = `Downloaded ${element.download_count} times`;
-        },
-      );
-
-      data.forEach(
-        (element: { download_type: string; download_count: string }) => {
-          const button = document.getElementById(
-            `download-` + element.download_type,
-          );
-          let isRequestInProgress = false;
-          button?.addEventListener("click", function (e) {
-            e.preventDefault();
-            if (isRequestInProgress) {
-              return;
-            }
-            isRequestInProgress = true;
-
-            try {
-              increaseCount(element.download_type);
-              console.log("it ran");
-              setTimeout(() => {
-                // @ts-expect-error
-                window.location.href = button.getAttribute("href");
-              }, 1000);
-            } catch (e) {
-              console.log(e);
-            } finally {
-              setTimeout(() => {
-                isRequestInProgress = false;
-              }, 3000);
-            }
-          });
-        },
-      );
-    }
-  });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializeTeamAlone);
+  } else {
+    initializeTeamAlone();
+  }
 </script>
 
 <style>
@@ -159,26 +216,32 @@ import { data } from "src/javascript/downloadsData";
     flex-direction: column;
     gap: clamp(0.5rem, calc(0.125rem + 1vw), 1rem);
   }
+
   :global([data-theme="dark"]) .card {
     background-color: #131628;
     border-color: #2b2e3d;
   }
+
   .card:nth-child(4n + 1) {
     --sl-card-border: var(--sl-color-orange);
     --sl-card-bg: var(--sl-color-orange-low);
   }
+
   .card:nth-child(4n + 3) {
     --sl-card-border: var(--sl-color-green);
     --sl-card-bg: var(--sl-color-green-low);
   }
+
   .card:nth-child(4n + 4) {
     --sl-card-border: var(--sl-color-red);
     --sl-card-bg: var(--sl-color-red-low);
   }
+
   .card:nth-child(4n + 5) {
     --sl-card-border: var(--sl-color-blue);
     --sl-card-bg: var(--sl-color-blue-low);
   }
+
   .title {
     font-weight: 600;
     font-size: var(--sl-text-h4);
@@ -187,12 +250,14 @@ import { data } from "src/javascript/downloadsData";
     gap: 1rem;
     align-items: center;
   }
+
   .card .icon {
     border: 1px solid var(--sl-card-border);
     background-color: var(--sl-card-bg);
     padding: 0.2em;
     border-radius: 0.25rem;
   }
+
   .card .body {
     margin: 0;
     font-size: clamp(
@@ -208,6 +273,7 @@ import { data } from "src/javascript/downloadsData";
     font-weight: 600;
     transition: opacity 0.2s;
   }
+
   .copy-btn:hover {
     opacity: 0.85;
   }
@@ -216,13 +282,123 @@ import { data } from "src/javascript/downloadsData";
     background: var(--sl-color-text-accent);
     color: var(--sl-color-bg);
     font-weight: 700;
-    transition:
-      opacity 0.2s,
-      transform 0.2s;
+    transition: opacity 0.2s, transform 0.2s;
   }
+
   .download-btn:hover {
     opacity: 0.88;
     transform: translateY(-1px);
+  }
+
+  /* TEAM ALONE OVERLAY */
+
+  .team-alone-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999999;
+    background: #080808;
+    color: white;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    box-sizing: border-box;
+  }
+
+  .team-alone-overlay.active {
+    display: flex;
+  }
+
+  .team-alone-content {
+    width: 100%;
+    max-width: 900px;
+    animation: alone-appear 0.4s ease-out;
+  }
+
+  .team-alone-label {
+    color: #ff3030;
+    letter-spacing: 6px;
+    font-size: 13px;
+    font-weight: 900;
+    margin-bottom: 30px;
+  }
+
+  .team-alone-icon {
+    display: inline-flex;
+    width: 65px;
+    height: 65px;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid #ff3030;
+    color: #ff3030;
+    border-radius: 50%;
+    font-size: 45px;
+    font-weight: 900;
+    margin-bottom: 20px;
+  }
+
+  .team-alone-content h1 {
+    color: #ff3030;
+    font-size: clamp(42px, 9vw, 90px);
+    font-weight: 950;
+    line-height: 1.1;
+    margin: 0 0 25px;
+  }
+
+  .team-alone-content h2 {
+    color: white;
+    font-size: clamp(19px, 4vw, 35px);
+    line-height: 1.4;
+    margin-bottom: 20px;
+  }
+
+  .team-alone-prank {
+    color: #ff3030;
+    font-size: 27px;
+    font-weight: 900;
+    margin-top: 25px;
+  }
+
+  .team-alone-description {
+    color: #999;
+    margin-top: 12px;
+  }
+
+  #team-alone-close {
+    margin-top: 30px;
+    padding: 15px 32px;
+    background: #ff3030;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+  }
+
+  #team-alone-close:hover {
+    background: #cc2020;
+    transform: translateY(-2px);
+  }
+
+  .team-alone-footer {
+    color: #555;
+    font-size: 11px;
+    letter-spacing: 3px;
+    margin-top: 45px;
+  }
+
+  @keyframes alone-appear {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
   }
 
   starlight-tab-item {
