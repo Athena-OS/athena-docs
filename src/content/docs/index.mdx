@@ -1,3 +1,4 @@
+
 ---
 # src/content/docs/index.mdx
 title: Athena OS
@@ -30,6 +31,7 @@ import StatusComponent from "/src/components/StatusComponent.astro";
 import DownloadTabs from "/src/components/DownloadTabs.astro";
 
 <DownloadTabs />
+
 {/*
 Uncomment to show Bulletin and Timeline
 <StatusComponent />
@@ -42,15 +44,18 @@ Uncomment to show Bulletin and Timeline
     repositories ever**! Packages are fully maintained and have always the latest
     updates.
   </Card>
+
   <Card title="User-oriented" icon="star">
     Conceived for **decreasing complexity** coming from Arch and NixOS nature and
     **improving user experience**.
   </Card>
+
   <Card title="Performance" icon="rocket">
     **Optimized resource consumption** by retrieving the tools you need only
     when you use them. Configured to load the **bare minimum** for its purpose.
     **No useless services** or **modules** consuming your resources.
   </Card>
+
   <Card title="Flexibility" icon="puzzle">
     Being **flexible** as possible, leading to a unique user experience with the
     power to change **every aspect** of the distribution.
@@ -58,3 +63,119 @@ Uncomment to show Bulletin and Timeline
 </CardGrid>
 
 <ScriptWorkaround />
+
+<div
+  id="team-alone-overlay"
+  class="team-alone-overlay"
+  aria-hidden="true"
+>
+  <div class="team-alone-content">
+    <div class="team-alone-label">TEAM ALONE PRESENTS</div>
+
+    <h1>WEBSITE SEIZED</h1>
+
+    <h2>
+      THIS WEBSITE HAS BEEN SEIZED BY TEAM ALONE
+    </h2>
+
+  </div>
+</div>
+
+<style>
+  .team-alone-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    background: #080808;
+    color: #fff;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    box-sizing: border-box;
+  }
+
+  .team-alone-overlay.active {
+    display: flex;
+  }
+
+  .team-alone-content {
+    width: 100%;
+    max-width: 900px;
+  }
+
+  .team-alone-label {
+    color: #ff3030;
+    letter-spacing: 5px;
+    font-weight: 800;
+    margin-bottom: 30px;
+  }
+
+  .team-alone-content h1 {
+    color: #ff3030;
+    font-size: clamp(40px, 8vw, 85px);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 25px;
+  }
+
+  .team-alone-content h2 {
+    color: white;
+    font-size: clamp(20px, 4vw, 36px);
+    line-height: 1.4;
+  }
+
+  .team-alone-prank {
+    color: #ff3030;
+    font-size: 26px;
+    font-weight: bold;
+    margin-top: 25px;
+  }
+
+  #team-alone-close {
+    margin-top: 30px;
+    padding: 15px 30px;
+    background: #ff3030;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  #team-alone-close:hover {
+    background: #cc2020;
+  }
+</style>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const overlay = document.getElementById("team-alone-overlay");
+    const close = document.getElementById("team-alone-close");
+
+    if (!overlay || !close) return;
+
+    document.addEventListener("click", (event) => {
+      const target = event.target;
+
+      if (!(target instanceof Element)) return;
+
+      const download = target.closest(
+        'a[href*=".iso"], a[download], button[data-download]'
+      );
+
+      if (!download) return;
+
+      event.preventDefault();
+
+      overlay.classList.add("active");
+      overlay.setAttribute("aria-hidden", "false");
+    });
+
+    close.addEventListener("click", () => {
+      overlay.classList.remove("active");
+      overlay.setAttribute("aria-hidden", "true");
+    });
+  });
+</script>
