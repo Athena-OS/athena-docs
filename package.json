@@ -2,7 +2,7 @@
   "name": "athena-docs",
   "type": "module",
   "version": "0.0.1",
-  "packageManager": "pnpm@12.4.2",
+  "packageManager": "pnpm@12.26.0",
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
@@ -11,14 +11,14 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/netlify": "^8.2.12",
-    "@astrojs/starlight": "^0.42.10",
+    "@astrojs/netlify": "^8.2.14",
+    "@astrojs/starlight": "^0.43.2",
     "@astrojs/starlight-tailwind": "^5.0.0",
-    "@babel/runtime": "^8.1.0",
+    "@babel/runtime": "^8.1.4",
     "@fontsource/inter": "^5.3.0",
     "@tailwindcss/vite": "^4.3.5",
-    "astro": "^7.4.7",
-    "hast-util-select": "^6.0.4",
+    "astro": "^7.4.14",
+    "hast-util-select": "^6.0.5",
     "rehype": "^13.0.2",
     "sharp": "^0.35.5",
     "tailwindcss": "^4.3.5",
